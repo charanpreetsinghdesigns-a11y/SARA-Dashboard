@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>SARA — Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FFFFFF;
+    --bg-soft: #F7F7F7;
+    --bg-softer: #FAFAFA;
+    --border: #EBEBEB;
+    --border-strong: #DDDDDD;
+    --ink: #1F1F1F;
+    --ink-2: #484848;
+    --ink-3: #717171;
+    --ink-4: #B0B0B0;
+
+    --c-books: #E09F56;
+    --c-books-soft: rgba(224,159,86,0.12);
+    --c-teacher: #6B9B6D;
+    --c-teacher-soft: rgba(107,155,109,0.12);
+    --c-ai: #8A7AB5;
+    --c-ai-soft: rgba(138,122,181,0.12);
+    --c-links: #D47F6B;
+    --c-links-soft: rgba(212,127,107,0.12);
+  }
+  html, body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink);
+    background: #E6E6E6;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ===== PAGE (A4 LANDSCAPE) ===== */
+  .page {
+    width: 297mm;
+    height: 210mm;
+    background: #fff;
+    margin: 16px auto;
+    padding: 18mm 22mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    display: flex; flex-direction: column;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  .page-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-4); font-weight: 600;
+    margin-bottom: 10mm;
+    flex-shrink: 0;
+  }
+  .page-head .slide-id { color: var(--ink-3); }
+  .page-head .brand { display: flex; align-items: center; gap: 8px; }
+  .page-head .brand .mark {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: #1F1F1F; color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 10px;
+    text-transform: none; letter-spacing: 0;
+  }
+
+  .page-foot {
+    position: absolute; left: 22mm; right: 22mm; bottom: 10mm;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; color: var(--ink-4); letter-spacing: 0.04em;
+  }
+
+  .page-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* Typography */
+  h1.slide-title {
+    font-size: 40px; font-weight: 600; letter-spacing: -0.025em;
+    line-height: 1.1; color: var(--ink);
+    margin-bottom: 4mm;
+  }
+  .slide-sub {
+    font-size: 15px; color: var(--ink-3); line-height: 1.5;
+    max-width: 780px;
+    margin-bottom: 8mm;
+  }
+  p.body { font-size: 14px; color: var(--ink-2); line-height: 1.65; }
+  p.body + p.body { margin-top: 7px; }
+
+  .accent { color: var(--c-ai); font-weight: 600; }
+
+  /* ========== COVER ========== */
+  .cover {
+    align-items: center; justify-content: center;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(138,122,181,0.08), transparent 55%),
+      radial-gradient(ellipse at 85% 80%, rgba(224,159,86,0.08), transparent 55%),
+      radial-gradient(ellipse at 80% 20%, rgba(212,127,107,0.05), transparent 55%),
+      #fff;
+  }
+  .cover .page-head { opacity: 0; }
+  .cover-logo {
+    width: 76px; height: 76px; border-radius: 20px;
+    background: #1F1F1F; color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 32px;
+    margin: 0 auto 14mm;
+  }
+  .cover h1 {
+    font-size: 56px; font-weight: 700; letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .cover .tagline {
+    font-size: 18px; color: var(--ink-2);
+    margin-top: 10px;
+    font-weight: 400;
+  }
+  .cover .desc {
+    font-size: 15px; color: var(--ink-3);
+    max-width: 640px;
+    margin: 16mm auto 0;
+    line-height: 1.6;
+  }
+  .cover .meta {
+    position: absolute; bottom: 22mm; left: 22mm; right: 22mm;
+    display: flex; justify-content: space-between;
+    font-size: 11.5px; color: var(--ink-3);
+    font-weight: 500;
+  }
+  .cover .meta .row { display: flex; gap: 32px; }
+  .cover .meta .row .k {
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-4);
+    font-size: 9.5px; font-weight: 600; margin-bottom: 4px;
+  }
+  .cover .meta .row .v { color: var(--ink); font-weight: 500; }
+
+  .cover-tags {
+    display: flex; gap: 8px; justify-content: center;
+    margin-top: 14mm;
+  }
+  .cover-tags .tag {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2); font-weight: 500;
+    background: rgba(255,255,255,0.8);
+  }
+  .cover-tags .tag.amber   { color: #8A5F2A; border-color: rgba(224,159,86,0.45); background: var(--c-books-soft); }
+  .cover-tags .tag.sage    { color: #3D6B40; border-color: rgba(107,155,109,0.45); background: var(--c-teacher-soft); }
+  .cover-tags .tag.purple  { color: #5B4E85; border-color: rgba(138,122,181,0.45); background: var(--c-ai-soft); }
+  .cover-tags .tag.coral   { color: #8E493B; border-color: rgba(212,127,107,0.45); background: var(--c-links-soft); }
+
+  /* ========== SECTION CHIP ========== */
+  .section-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-3); font-weight: 600;
+    margin-bottom: 6mm;
+  }
+  .section-chip .num {
+    display: inline-grid; place-items: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-size: 10px;
+  }
+
+  /* ========== BRIEF PAGE ========== */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    flex: 1;
+  }
+  .pillar {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    background: var(--bg-softer);
+    display: flex; flex-direction: column;
+  }
+  .pillar .pillar-ico {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center;
+    margin-bottom: 12px;
+  }
+  .pillar[data-c="books"]   .pillar-ico { background: var(--c-books-soft);   color: var(--c-books); }
+  .pillar[data-c="ai"]      .pillar-ico { background: var(--c-ai-soft);      color: var(--c-ai); }
+  .pillar[data-c="teacher"] .pillar-ico { background: var(--c-teacher-soft); color: var(--c-teacher); }
+  .pillar[data-c="links"]   .pillar-ico { background: var(--c-links-soft);   color: var(--c-links); }
+  .pillar h3 {
+    font-size: 16px; font-weight: 600; letter-spacing: -0.01em;
+    margin-bottom: 10px;
+  }
+  .pillar ul { list-style: none; padding: 0; }
+  .pillar li {
+    font-size: 12.5px; color: var(--ink-2); line-height: 1.5;
+    padding: 5px 0 5px 16px;
+    position: relative;
+  }
+  .pillar li::before {
+    content: '—';
+    position: absolute; left: 0; top: 5px;
+    color: var(--ink-4);
+  }
+
+  /* ========== PROBLEMS PAGE ========== */
+  .problems-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    flex: 1;
+  }
+  .problems-col h3 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--ink-3);
+  }
+  .problems-col[data-c="books"] h3   { color: var(--c-books); }
+  .problems-col[data-c="teacher"] h3 { color: var(--c-teacher); }
+  .note-card {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+  .note-card .why {
+    font-size: 11.5px; color: var(--ink-3); font-weight: 400;
+    margin-top: 4px; line-height: 1.45;
+  }
+  .note-card.amber { background: #FBECD7; color: #6F4918; border-color: rgba(224,159,86,0.3); }
+  .note-card.amber .why { color: #8A6838; }
+  .note-card.sage  { background: #DDEBDB; color: #2F4D31; border-color: rgba(107,155,109,0.3); }
+  .note-card.sage .why { color: #4F6F50; }
+
+  .problems-intro {
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--bg-softer);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+
+  /* ========== PROBLEM STATEMENT ========== */
+  .pstatement {
+    flex: 1;
+    display: flex; flex-direction: column; justify-content: center;
+    max-width: 900px;
+  }
+  .pstatement .quote-mark {
+    font-family: Georgia, serif;
+    font-size: 120px;
+    color: var(--c-ai);
+    line-height: 1;
+    height: 50px;
+    margin-bottom: 8px;
+    opacity: 0.4;
+  }
+  .pstatement .stmt {
+    font-size: 28px; font-weight: 500; letter-spacing: -0.015em;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .pstatement .stmt em {
+    font-style: normal;
+    color: var(--c-ai);
+    font-weight: 600;
+  }
+  .pstatement .caption {
+    margin-top: 24px;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-4); font-weight: 600;
+  }
+
+  /* ========== INTERVIEW PAGES ========== */
+  .iv-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .iv-head .who { display: flex; align-items: center; gap: 14px; }
+  .iv-head .who .avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-weight: 600; color: #fff; font-size: 13px;
+  }
+  .iv-head .who .avatar.a-1 { background: linear-gradient(135deg, #8A7AB5, #5B4E85); }
+  .iv-head .who .avatar.a-2 { background: linear-gradient(135deg, #6B9B6D, #3E5A3E); }
+  .iv-head .who h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
+  .iv-head .who .course { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .iv-head .meta {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-4); font-weight: 600;
+  }
+
+  .qa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 22px;
+    flex: 1;
+    align-content: start;
+  }
+  .qa {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .qa:last-child, .qa:nth-last-child(2) { border-bottom: none; }
+  .qa .q {
+    font-size: 11.5px; color: var(--ink-3);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .qa .q::before {
+    content: 'Q'; display: inline-grid; place-items: center;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--c-ai-soft); color: var(--c-ai);
+    font-size: 9px; font-weight: 700;
+    margin-right: 6px; vertical-align: middle;
+  }
+  .qa .a {
+    font-size: 13px; color: var(--ink);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  /* ========== USER INTERVIEW INTRO ========== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 32px;
+    flex: 1;
+  }
+  .two-col .left .lede {
+    font-size: 20px; color: var(--ink);
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+  }
+  .two-col .right {
+    background: var(--bg-softer);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 26px;
+  }
+  .metric-row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-row .k { font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .metric-row .v { font-size: 18px; color: var(--ink); font-weight: 600; letter-spacing: -0.01em; }
+
+  /* ========== KEY FINDINGS ========== */
+  .findings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+  .finding {
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    display: flex; flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .finding .f-ico {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: grid; place-items: center;
+    margin-bottom: 10px;
+  }
+  .finding h4 { font-size: 13.5px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.005em; }
+  .finding p { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+  .finding[data-c="books"]   .f-ico { background: var(--c-books-soft);   color: var(--c-books); }
+  .finding[data-c="teacher"] .f-ico { background: var(--c-teacher-soft); color: var(--c-teacher); }
+  .finding[data-c="ai"]      .f-ico { background: var(--c-ai-soft);      color: var(--c-ai); }
+  .finding[data-c="links"]   .f-ico { background: var(--c-links-soft);   color: var(--c-links); }
+  .finding[data-c="neutral"] .f-ico { background: var(--bg-soft);        color: var(--ink-2); }
+  .finding.double { grid-column: span 2; }
+
+  /* ========== USER TESTING ========== */
+  .test-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 16px;
+    flex: 1;
+  }
+  .test-panel {
+    background: var(--bg-softer);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    display: flex; flex-direction: column;
+  }
+  .test-panel h3 {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-3);
+    margin-bottom: 16px;
+  }
+  .setup-steps { display: flex; flex-direction: column; gap: 14px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--ink); color: #fff;
+    display: grid; place-items: center;
+    font-size: 10.5px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-text { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+  .step-text strong { color: var(--ink); font-weight: 600; }
+
+  .test-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+  .t-metric .v { font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.1; }
+  .t-metric .k { font-size: 9.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-top: 4px; }
+
+  .task-stack { display: flex; flex-direction: column; gap: 12px; justify-content: center; flex: 1; }
+  .task-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .task-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .task-tag {
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .task-tag.t1 { background: var(--c-books-soft); color: var(--c-books); }
+  .task-tag.t2 { background: var(--c-ai-soft);    color: var(--c-ai); }
+  .task-card h4 { font-size: 14.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .task-card p { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+  .task-flow {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px dashed var(--border-strong);
+    font-size: 10.5px; color: var(--ink-3);
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px;
+  }
+  .f-step {
+    padding: 3px 9px; border-radius: 6px;
+    background: var(--bg-soft); color: var(--ink-2);
+    font-weight: 500;
+  }
+  .f-arr { color: var(--ink-4); font-size: 12px; }
+
+  /* ========== RESULTS ========== */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .result-card {
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    display: flex; flex-direction: column;
+  }
+  .result-card .r-ico {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: grid; place-items: center;
+    margin-bottom: 12px;
+  }
+  .result-card[data-c="books"]   .r-ico { background: var(--c-books-soft);   color: var(--c-books); }
+  .result-card[data-c="teacher"] .r-ico { background: var(--c-teacher-soft); color: var(--c-teacher); }
+  .result-card[data-c="ai"]      .r-ico { background: var(--c-ai-soft);      color: var(--c-ai); }
+  .result-card[data-c="links"]   .r-ico { background: var(--c-links-soft);   color: var(--c-links); }
+  .result-card h4 { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.005em; margin-bottom: 8px; }
+  .result-card p { font-size: 11.5px; color: var(--ink-2); line-height: 1.5; }
+
+  .result-callout {
+    padding: 20px 26px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 14px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .result-callout .cl-ico {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: rgba(255,255,255,0.12);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .result-callout .cl-text { font-size: 13.5px; line-height: 1.5; color: rgba(255,255,255,0.85); }
+  .result-callout .cl-text strong { font-weight: 700; color: #fff; }
+  .result-callout .cl-tag {
+    display: inline-block;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: #fff;
+    padding: 3px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    margin-right: 10px;
+  }
+
+  .verbatim {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .quote-card {
+    padding: 16px 20px;
+    background: var(--bg-softer);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--c-ai);
+    border-radius: 10px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .quote-card.q2 { border-left-color: var(--c-teacher); }
+  .quote-card .q-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; font-size: 10.5px; font-weight: 700;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #8A7AB5, #5B4E85);
+  }
+  .quote-card.q2 .q-avatar { background: linear-gradient(135deg, #6B9B6D, #3E5A3E); }
+  .quote-card .q-body { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; font-style: italic; }
+  .quote-card .q-who { font-size: 10.5px; color: var(--ink-3); margin-top: 6px; font-style: normal; letter-spacing: 0.02em; }
+
+  /* ========== BRAINSTORM — JOURNEY ========== */
+  .journey {
+    display: grid;
+    grid-template-columns: 1fr 64px 1.35fr;
+    gap: 10px;
+    flex: 1;
+    align-items: stretch;
+  }
+  .j-col {
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .j-col-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em;
+    font-weight: 600; color: var(--ink-3); margin-bottom: 12px;
+  }
+  .j-considered {
+    display: flex; flex-direction: column; gap: 11px; flex: 1;
+    justify-content: center;
+  }
+  .dir-card {
+    position: relative;
+    padding: 13px 15px;
+    background: var(--bg-softer);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .dir-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .dir-num {
+    font-size: 10px; font-weight: 700; color: var(--ink-3);
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    display: grid; place-items: center;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .dir-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .dir-desc { font-size: 11px; color: var(--ink-2); line-height: 1.45; margin-bottom: 8px; }
+  .dir-why {
+    font-size: 10.5px; color: var(--ink-3); line-height: 1.5;
+    padding-top: 8px; border-top: 1px dashed var(--border-strong);
+    display: flex; gap: 7px; align-items: flex-start;
+  }
+  .dir-why .label {
+    flex-shrink: 0;
+    padding: 1px 6px; border-radius: 3px;
+    background: rgba(31,31,31,0.06); color: var(--ink-2);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    font-size: 8.5px;
+    margin-top: 1px;
+  }
+
+  .j-converge { position: relative; }
+  .j-converge svg { width: 100%; height: 100%; display: block; }
+
+  .j-chosen {
+    display: flex; flex-direction: column;
+    padding: 22px 24px;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.07);
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .chosen-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px;
+    background: var(--c-ai);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    align-self: flex-start;
+    margin-bottom: 14px;
+  }
+  .chosen-tag::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #fff;
+  }
+  .j-chosen h2 {
+    font-size: 24px; font-weight: 700; letter-spacing: -0.015em;
+    color: var(--ink); margin-bottom: 10px; line-height: 1.15;
+  }
+  .j-chosen p.chosen-desc {
+    font-size: 12.5px; line-height: 1.55; color: var(--ink-2);
+    margin-bottom: 0;
+  }
+  .why-list {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .why-item {
+    display: flex; align-items: flex-start; gap: 9px;
+    font-size: 11.5px; color: var(--ink-2); line-height: 1.4;
+  }
+  .why-item .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-top: 5px; flex-shrink: 0;
+  }
+  .why-item .dot.amber  { background: var(--c-books); }
+  .why-item .dot.sage   { background: var(--c-teacher); }
+  .why-item .dot.purple { background: var(--c-ai); }
+  .why-item .dot.coral  { background: var(--c-links); }
+  .why-item strong { color: var(--ink); font-weight: 600; }
+
+  /* ========== WIREFRAMES ========== */
+  .wire-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    flex: 1;
+  }
+  .wire {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    background: var(--bg-softer);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .wire .wire-cap {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--ink-3); font-weight: 600;
+  }
+  .wire svg { width: 100%; height: auto; }
+
+  /* ========== FEATURES GRID ========== */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+  .feature {
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    display: flex; flex-direction: column;
+  }
+  .feature .feat-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .feature .feat-ico {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+  }
+  .feature h4 {
+    font-size: 14px; font-weight: 600; letter-spacing: -0.005em;
+  }
+  .feature .num-pill {
+    margin-left: auto;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-4);
+  }
+  .feature .ftext { font-size: 12px; color: var(--ink-2); line-height: 1.55; margin-bottom: 10px; }
+  .feature ul { list-style: none; padding: 0; }
+  .feature li {
+    font-size: 11.5px; color: var(--ink-2);
+    padding: 3px 0 3px 14px;
+    position: relative;
+    line-height: 1.45;
+  }
+  .feature li::before {
+    content: '';
+    position: absolute; left: 0; top: 9px;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--dot);
+  }
+  .feature[data-c="books"]   { --dot: var(--c-books); }
+  .feature[data-c="teacher"] { --dot: var(--c-teacher); }
+  .feature[data-c="ai"]      { --dot: var(--c-ai); }
+  .feature[data-c="links"]   { --dot: var(--c-links); }
+  .feature[data-c="books"]   .feat-ico { background: var(--c-books-soft);   color: var(--c-books); }
+  .feature[data-c="teacher"] .feat-ico { background: var(--c-teacher-soft); color: var(--c-teacher); }
+  .feature[data-c="ai"]      .feat-ico { background: var(--c-ai-soft);      color: var(--c-ai); }
+  .feature[data-c="links"]   .feat-ico { background: var(--c-links-soft);   color: var(--c-links); }
+
+  /* ========== ARCHITECTURE ========== */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 26px;
+    flex: 1;
+  }
+  .bento-preview {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-areas:
+      "avail avail"
+      "ai teach"
+      "ai links";
+    gap: 8px;
+    padding: 10px;
+    background: var(--bg-softer);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    aspect-ratio: 4 / 3;
+  }
+  .bbox {
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .bbox .bb-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; }
+  .bbox .bb-ico { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; }
+  .bbox .bb-body { font-size: 9.5px; color: var(--ink-3); line-height: 1.4; }
+  .bbox.avail { grid-area: avail; }
+  .bbox.ai    { grid-area: ai; }
+  .bbox.teach { grid-area: teach; }
+  .bbox.links { grid-area: links; }
+  .bbox.avail .bb-ico { background: var(--c-books-soft);   color: var(--c-books); }
+  .bbox.ai .bb-ico    { background: var(--c-ai-soft);      color: var(--c-ai); }
+  .bbox.teach .bb-ico { background: var(--c-teacher-soft); color: var(--c-teacher); }
+  .bbox.links .bb-ico { background: var(--c-links-soft);   color: var(--c-links); }
+
+  /* Mini book row in bento preview */
+  .mini-books { display: flex; gap: 4px; margin-top: 2px; }
+  .mini-book {
+    width: 22px; height: 30px; border-radius: 3px;
+    background: linear-gradient(135deg, #8A7AB5, #5B4E85);
+  }
+  .mini-book.b-1 { background: linear-gradient(135deg, #E09F56, #8A5F2A); box-shadow: 0 0 0 2px var(--c-books-soft); }
+  .mini-book.b-2 { background: linear-gradient(135deg, #6B9B6D, #355636); }
+  .mini-book.b-3 { background: linear-gradient(135deg, #8A7AB5, #5B4E85); }
+  .mini-book.b-4 { background: linear-gradient(135deg, #D47F6B, #8E493B); }
+  .mini-book.b-5 { background: linear-gradient(135deg, #484848, #1F1F1F); }
+
+  /* ========== CLOSING ========== */
+  .closing {
+    align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .closing h1 {
+    font-size: 80px; font-weight: 700; letter-spacing: -0.035em;
+    line-height: 1; margin-bottom: 18px;
+  }
+  .closing .tagline {
+    font-size: 20px; color: var(--ink-2); max-width: 580px;
+    line-height: 1.5;
+  }
+  .closing .dot-row {
+    display: flex; gap: 10px; justify-content: center;
+    margin-top: 40px;
+  }
+  .closing .dot-row span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .closing .dot-row .d1 { background: var(--c-books); }
+  .closing .dot-row .d2 { background: var(--c-teacher); }
+  .closing .dot-row .d3 { background: var(--c-ai); }
+  .closing .dot-row .d4 { background: var(--c-links); }
+
+  /* ========== PRINT ========== */
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- PAGE 1 · COVER                                               -->
+<!-- ============================================================ -->
+<section class="page cover">
+  <div class="page-head"><span></span></div>
+  <div class="page-body" style="justify-content:center;align-items:center;">
+    <div class="cover-logo">S</div>
+    <h1>SARA</h1>
+    <div class="tagline">Intelligent Research Assistant</div>
+    <div class="desc">
+      A case study on giving design students structured access to academic literature — one search across the library, teachers' recommendations, AI insights, and study materials.
+    </div>
+    <div class="cover-tags">
+      <span class="tag amber">Books</span>
+      <span class="tag sage">Teacher Resources</span>
+      <span class="tag purple">AI Insights</span>
+      <span class="tag coral">Study Links</span>
+    </div>
+  </div>
+  <div class="meta">
+    <div class="row">
+      <div><div class="k">Project</div><div class="v">Design Assignment</div></div>
+      <div><div class="k">Year</div><div class="v">2026</div></div>
+    </div>
+    <div class="row">
+      <div><div class="k">Discipline</div><div class="v">Product · Research · UX</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 2 · THE BRIEF                                           -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">01 · The Brief</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">01</span> Initial Assignment</div>
+    <h1 class="slide-title">Access of Design Students to Academic Literature</h1>
+    <p class="slide-sub">Three perspectives framed our starting questions — what students need to read, how they discover it, and how the institution supports that journey.</p>
+
+    <div class="pillars">
+      <div class="pillar" data-c="ai">
+        <div class="pillar-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 2-2.5 2.5-2.5 4M12 17h.01"/></svg>
+        </div>
+        <h3>What we want to understand</h3>
+        <ul>
+          <li>How do students know what they should read?</li>
+          <li>How do they find relevant literature?</li>
+          <li>How do they access it?</li>
+        </ul>
+      </div>
+      <div class="pillar" data-c="books">
+        <div class="pillar-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        </div>
+        <h3>Exploring the current situation</h3>
+        <ul>
+          <li>What works well today?</li>
+          <li>Where do students experience friction or barriers?</li>
+          <li>Do they feel that relevant literature is accessible?</li>
+          <li>Which sources do they use — and why (or why not)?</li>
+        </ul>
+      </div>
+      <div class="pillar" data-c="teacher">
+        <div class="pillar-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v11H3z"/><path d="M7 21h10"/><path d="M12 18v3"/></svg>
+        </div>
+        <h3>System perspective</h3>
+        <ul>
+          <li>How does the university currently support students?</li>
+          <li>Where is there room for improvement?</li>
+          <li>How can students support each other?</li>
+          <li>How can institutional support be enhanced?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>02</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 3 · INITIAL PROBLEMS                                    -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">02 · Problem Space</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">02</span> Mapping the problem</div>
+    <h1 class="slide-title">Problems at two levels — institutional & individual</h1>
+
+    <div class="problems-intro">
+      We identified challenges at both university and student levels that affect access to academic literature. These problems are interconnected and together create barriers in effectively accessing and using academic resources.
+    </div>
+
+    <div class="problems-grid">
+      <div class="problems-col" data-c="books">
+        <h3>University · Systemic barriers</h3>
+        <div class="note-card amber">
+          Limited digital resources
+          <div class="why">Most material is offline; students can't browse a unified library remotely.</div>
+        </div>
+        <div class="note-card amber">
+          Restricted e-book access
+          <div class="why">Licenses are narrow; key titles are paywalled or out of catalogue.</div>
+        </div>
+        <div class="note-card amber">
+          Insufficient availability of relevant books
+          <div class="why">Stock skews to general references, not discipline-specific titles.</div>
+        </div>
+        <div class="note-card amber">
+          Limited digital infrastructure
+          <div class="why">Discovery tools are fragmented across separate portals.</div>
+        </div>
+      </div>
+
+      <div class="problems-col" data-c="teacher">
+        <h3>Students · Everyday friction</h3>
+        <div class="note-card sage">
+          Difficulty finding relevant literature
+          <div class="why">Search tools return broad, unranked results — cognitive load is high.</div>
+        </div>
+        <div class="note-card sage">
+          Lack of proper guidance
+          <div class="why">Reading lists are thin; students navigate ambiguity on their own.</div>
+        </div>
+        <div class="note-card sage">
+          Price &amp; language constraints
+          <div class="why">Books are expensive; non-native speakers face an extra barrier.</div>
+        </div>
+        <div class="note-card sage">
+          Surface-level research behaviour
+          <div class="why">Students default to AI tools without ways to verify reliability.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>03</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 4 · INITIAL PROBLEM STATEMENT                           -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">03 · Hypothesis</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">03</span> Initial problem statement</div>
+    <h1 class="slide-title">From brainstorm to a first hypothesis</h1>
+
+    <div class="pstatement">
+      <div class="quote-mark">"</div>
+      <div class="stmt">
+        Students are unable to <em>effectively access academic literature</em> because universities provide <em>limited digital resources, guidance, and e-book access</em>.
+      </div>
+      <div class="caption">Working hypothesis · before user research</div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>04</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 5 · USER INTERVIEWS INTRO                               -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">04 · Research</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">04</span> User interviews</div>
+    <h1 class="slide-title">Moving from assumptions to real insights</h1>
+
+    <div class="two-col">
+      <div class="left">
+        <div class="lede">
+          To better understand the problem, we conducted interviews with design students to explore their real experiences with accessing academic literature.
+        </div>
+        <p class="body">The goal was to identify how students search for resources, what challenges they face, and what tools or methods they currently rely on.</p>
+        <p class="body">These interviews helped us move from assumptions to real insights, revealing gaps in <span class="accent">access</span>, <span class="accent">guidance</span>, and <span class="accent">trust</span> in available resources.</p>
+      </div>
+
+      <div class="right">
+        <div class="metric-row"><span class="k">Participants</span><span class="v">2 design students</span></div>
+        <div class="metric-row"><span class="k">Programme</span><span class="v">MA Design (AI &amp; Tech)</span></div>
+        <div class="metric-row"><span class="k">Stage</span><span class="v">2nd Semester</span></div>
+        <div class="metric-row"><span class="k">Format</span><span class="v">10 open questions</span></div>
+        <div class="metric-row"><span class="k">Focus areas</span><span class="v">Discovery · Access · Trust</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>05</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 6 · INTERVIEW 1                                         -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">04.1 · Interview 1</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="iv-head">
+      <div class="who">
+        <div class="avatar a-1">P1</div>
+        <div>
+          <h2>Participant 1</h2>
+          <div class="course">MA Design (AI &amp; Technology) · 2nd Semester</div>
+        </div>
+      </div>
+      <div class="meta">Interview · 10 Questions</div>
+    </div>
+
+    <div class="qa-grid">
+      <div class="qa"><div class="q">What kind of projects are you working on?</div><div class="a">UX case studies and assignments</div></div>
+      <div class="qa"><div class="q">How do you decide what to research?</div><div class="a">General research, collect ideas, connect with people</div></div>
+      <div class="qa"><div class="q">Where do you search for information?</div><div class="a">Websites and AI tools (ChatGPT, Perplexity)</div></div>
+      <div class="qa"><div class="q">Do you use library or e-books?</div><div class="a">Very limited use · lack of books and no e-books</div></div>
+      <div class="qa"><div class="q">Have you faced access issues?</div><div class="a">Yes, limited availability of resources</div></div>
+      <div class="qa"><div class="q">What is the most difficult part?</div><div class="a">Surface-level research, not sure if resources are updated</div></div>
+      <div class="qa"><div class="q">Language or relevance issues?</div><div class="a">No major language issues, but unsure about quality</div></div>
+      <div class="qa"><div class="q">How much time on research?</div><div class="a">Significant time on research and organizing</div></div>
+      <div class="qa"><div class="q">Do teachers guide you?</div><div class="a">Very limited guidance</div></div>
+      <div class="qa"><div class="q">What would improve your experience?</div><div class="a">Better access to resources and collaboration</div></div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>06</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 7 · INTERVIEW 2                                         -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">04.2 · Interview 2</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="iv-head">
+      <div class="who">
+        <div class="avatar a-2">P2</div>
+        <div>
+          <h2>Participant 2</h2>
+          <div class="course">MA Design (AI &amp; Technology) · 2nd Semester</div>
+        </div>
+      </div>
+      <div class="meta">Interview · 10 Questions</div>
+    </div>
+
+    <div class="qa-grid">
+      <div class="qa"><div class="q">What kind of projects are you working on?</div><div class="a">Social media / practical projects</div></div>
+      <div class="qa"><div class="q">How do you decide what to research?</div><div class="a">Based on topic, self-driven</div></div>
+      <div class="qa"><div class="q">Where do you search for information?</div><div class="a">Google, ChatGPT, Xiaohongshu</div></div>
+      <div class="qa"><div class="q">Do you use library or e-books?</div><div class="a">Physical books only · no e-books · inconvenient</div></div>
+      <div class="qa"><div class="q">Have you faced access issues?</div><div class="a">No major access issue, but limited digital options</div></div>
+      <div class="qa"><div class="q">What is the most difficult part?</div><div class="a">No clear overview · time-consuming · unsure if info is true</div></div>
+      <div class="qa"><div class="q">Language or relevance issues?</div><div class="a">Mixed response (not consistent)</div></div>
+      <div class="qa"><div class="q">How much time on research?</div><div class="a">Around 60%, mostly research</div></div>
+      <div class="qa"><div class="q">Do teachers guide you?</div><div class="a">Yes, but not actively used</div></div>
+      <div class="qa"><div class="q">What would improve your experience?</div><div class="a">Better access to materials from different courses / universities</div></div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>07</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 8 · KEY FINDINGS                                        -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">05 · Synthesis</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">05</span> Key findings</div>
+    <h1 class="slide-title">What the interviews revealed</h1>
+    <p class="slide-sub">Initial assumptions held, but new insights emerged — the problem extends beyond access to include issues of trust, structure, and research behaviour.</p>
+
+    <div class="findings-grid">
+      <div class="finding" data-c="books">
+        <div class="f-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h13a3 3 0 013 3v13H7a3 3 0 01-3-3V4z"/></svg>
+        </div>
+        <h4>Confirmed · Limited access</h4>
+        <p>Lack of e-books, narrow catalogues, and price issues remain major university-level barriers.</p>
+      </div>
+
+      <div class="finding" data-c="teacher">
+        <div class="f-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+        </div>
+        <h4>Confirmed · Lack of guidance</h4>
+        <p>Difficulty finding relevant literature and lack of structured support were strongly validated at the student level.</p>
+      </div>
+
+      <div class="finding" data-c="ai">
+        <div class="f-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 5.3L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.7L12 3z"/></svg>
+        </div>
+        <h4>New · Heavy AI reliance</h4>
+        <p>Students lean on AI tools and online sources instead of academic systems — without mechanisms to verify reliability.</p>
+      </div>
+
+      <div class="finding" data-c="links">
+        <div class="f-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        </div>
+        <h4>New · Trust gap</h4>
+        <p>Students struggle to evaluate the reliability of information and often feel uncertain about quality.</p>
+      </div>
+
+      <div class="finding double" data-c="neutral">
+        <div class="f-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18M3 12h12M3 17h18"/></svg>
+        </div>
+        <h4>The bigger picture</h4>
+        <p>The problem extends beyond access — it includes issues of trust, structure, and effective research behaviour. Without guided discovery, students default to surface-level research even when deeper material exists.</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>08</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 9 · REFINED PROBLEM STATEMENT                           -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">06 · Problem, refined</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">06</span> Refined problem statement</div>
+    <h1 class="slide-title">A sharper problem — and an opportunity</h1>
+
+    <div class="pstatement">
+      <div class="quote-mark">"</div>
+      <div class="stmt">
+        Design students struggle to efficiently <em>find, access, and evaluate</em> relevant academic literature due to fragmented and unstructured resources, limited digital access, and lack of clear guidance. As a result, students rely on inconsistent sources — including AI tools — leading to surface-level understanding and uncertainty about content reliability.<br><br>
+        There is an opportunity to create a <em>centralized digital platform</em> that provides structured access, trustworthy resources, and guided discovery to support deeper and more efficient learning.
+      </div>
+      <div class="caption">Refined statement · after user research</div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>09</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 10 · BRAINSTORMING                                      -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">07 · Ideation</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">07</span> Brainstorming solutions</div>
+    <h1 class="slide-title">Exploring multiple solution directions</h1>
+    <p class="slide-sub">Three main ideas came out of the research. Two leaned heavily on a single capability. The third — the one we chose — connected what students, teachers, and universities already use, while keeping the interface minimal.</p>
+
+    <div class="journey">
+      <!-- LEFT: DIRECTIONS CONSIDERED -->
+      <div class="j-col">
+        <div class="j-col-label">Directions considered</div>
+        <div class="j-considered">
+
+          <div class="dir-card">
+            <div class="dir-head">
+              <div class="dir-num">01</div>
+              <div class="dir-name">AI-first Assistant</div>
+            </div>
+            <div class="dir-desc">Lean entirely on AI — translate papers, summarise chapters, and answer questions directly for every student.</div>
+            <div class="dir-why">
+              <span class="label">Why not</span>
+              <span>AI alone doesn't solve how students find or <em>trust</em> material. It adds a new tool on top of the workflow instead of fixing it — and students already question AI's reliability.</span>
+            </div>
+          </div>
+
+          <div class="dir-card">
+            <div class="dir-head">
+              <div class="dir-num">02</div>
+              <div class="dir-name">University Collaboration Platform</div>
+            </div>
+            <div class="dir-desc">Universities pool their libraries and resources so every student has access to a larger shared catalogue.</div>
+            <div class="dir-why">
+              <span class="label">Why not</span>
+              <span>Depends on long-term partnerships and licensing we couldn't realistically scope — and a bigger pool doesn't help students navigate what they already can't find.</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MIDDLE: CONVERGENCE ARROWS -->
+      <div class="j-col j-converge" aria-hidden="true">
+        <div class="j-col-label" style="opacity:0;">·</div>
+        <svg viewBox="0 0 64 320" preserveAspectRatio="none">
+          <!-- two curves converging to center-right point -->
+          <path d="M 0 100 C 32 100, 32 160, 58 160"
+                stroke="#B0B0B0" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>
+          <path d="M 0 220 C 32 220, 32 160, 58 160"
+                stroke="#B0B0B0" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>
+          <!-- convergence node -->
+          <circle cx="58" cy="160" r="5" fill="#1F1F1F"/>
+        </svg>
+      </div>
+
+      <!-- RIGHT: CHOSEN DIRECTION -->
+      <div class="j-col">
+        <div class="j-col-label">Chosen direction</div>
+        <div class="j-chosen">
+          <span class="chosen-tag">Selected</span>
+          <h2>Intelligent Search &amp; Research Engine</h2>
+          <p class="chosen-desc">One minimal dashboard where students research and learn without juggling tools. It connects <strong style="color:var(--ink)">students, teachers, the university library, and AI</strong> into a single search — keeping cognitive load low instead of stacking more UI on top.</p>
+          <div class="why-list">
+            <div class="why-item"><span class="dot amber"></span><span><strong>Minimal by design</strong> — one search, four surfaces. Nothing to learn, nothing to configure.</span></div>
+            <div class="why-item"><span class="dot sage"></span><span><strong>Low cognitive load</strong> — students only see what's relevant to the question they asked.</span></div>
+            <div class="why-item"><span class="dot purple"></span><span><strong>Connects all four parties</strong> — student, teacher, library, and AI in one flow.</span></div>
+            <div class="why-item"><span class="dot coral"></span><span><strong>AI as support, not the product</strong> — keeps trust and agency with the student.</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 11 · WIREFRAMES                                         -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">08 · Wireframes</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">08</span> Early wireframes</div>
+    <h1 class="slide-title">Sketching the structure</h1>
+    <p class="slide-sub">Two early layouts — a shell with search, filters, and a single content body; and a bento arrangement that lets the four content types live side-by-side.</p>
+
+    <div class="wire-grid">
+      <div class="wire">
+        <div class="wire-cap">Concept A · Single body with filters</div>
+        <svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">
+          <!-- frame -->
+          <rect x="8" y="8" width="384" height="224" rx="12" fill="#fff" stroke="#B0B0B0" stroke-width="1.5"/>
+          <!-- search bar -->
+          <rect x="28" y="24" width="344" height="26" rx="13" fill="#F7F7F7" stroke="#B0B0B0" stroke-width="1"/>
+          <circle cx="42" cy="37" r="5" fill="none" stroke="#717171" stroke-width="1.4"/>
+          <!-- filter pills -->
+          <rect x="300" y="28" width="32" height="18" rx="9" fill="#fff" stroke="#B0B0B0"/>
+          <rect x="336" y="28" width="32" height="18" rx="9" fill="#fff" stroke="#B0B0B0"/>
+          <!-- left filters -->
+          <rect x="28" y="70" width="80" height="22" rx="4" fill="#F7F7F7" stroke="#B0B0B0"/>
+          <rect x="28" y="100" width="80" height="22" rx="4" fill="#F7F7F7" stroke="#B0B0B0"/>
+          <rect x="28" y="130" width="80" height="22" rx="4" fill="#F7F7F7" stroke="#B0B0B0"/>
+          <rect x="28" y="160" width="80" height="22" rx="4" fill="#F7F7F7" stroke="#B0B0B0"/>
+          <text x="18" y="125" font-family="Inter" font-size="9" fill="#717171" transform="rotate(-90 18 125)">Filters</text>
+          <!-- body -->
+          <rect x="128" y="70" width="244" height="150" rx="8" fill="#FAFAFA" stroke="#B0B0B0" stroke-width="1"/>
+          <text x="250" y="150" font-family="Inter" font-size="12" fill="#717171" text-anchor="middle">Body</text>
+          <!-- labels -->
+          <text x="28" y="210" font-family="Inter" font-size="9" fill="#717171">Intelligent search · topic / book / question</text>
+        </svg>
+      </div>
+
+      <div class="wire">
+        <div class="wire-cap">Concept B · Bento arrangement (chosen)</div>
+        <svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">
+          <!-- frame -->
+          <rect x="8" y="8" width="384" height="224" rx="12" fill="#fff" stroke="#B0B0B0" stroke-width="1.5"/>
+          <!-- search bar -->
+          <rect x="28" y="24" width="344" height="26" rx="13" fill="#F7F7F7" stroke="#B0B0B0"/>
+          <circle cx="360" cy="37" r="5" fill="none" stroke="#717171"/>
+          <!-- left filter column -->
+          <rect x="28" y="70" width="70" height="22" rx="11" fill="#FBECD7" stroke="rgba(224,159,86,0.4)"/>
+          <rect x="28" y="100" width="70" height="22" rx="11" fill="#DDEBDB" stroke="rgba(107,155,109,0.4)"/>
+          <rect x="28" y="130" width="70" height="22" rx="11" fill="#E4DEF0" stroke="rgba(138,122,181,0.4)"/>
+          <rect x="28" y="160" width="70" height="22" rx="11" fill="#F3DBD2" stroke="rgba(212,127,107,0.4)"/>
+          <!-- bento -->
+          <rect x="110" y="70" width="262" height="60" rx="8" fill="#FBECD7" stroke="rgba(224,159,86,0.4)"/>
+          <text x="118" y="86" font-family="Inter" font-size="8" fill="#8A5F2A" font-weight="600">AVAILABLE RESOURCES</text>
+          <rect x="122" y="94" width="22" height="30" rx="2" fill="#E09F56"/>
+          <rect x="148" y="94" width="22" height="30" rx="2" fill="#C87F3E"/>
+          <rect x="174" y="94" width="22" height="30" rx="2" fill="#B06F2C"/>
+          <rect x="200" y="94" width="22" height="30" rx="2" fill="#A55F24"/>
+
+          <rect x="110" y="138" width="160" height="82" rx="8" fill="#E4DEF0" stroke="rgba(138,122,181,0.4)"/>
+          <text x="118" y="154" font-family="Inter" font-size="8" fill="#5B4E85" font-weight="600">AI SUMMARY</text>
+          <line x1="120" y1="162" x2="260" y2="162" stroke="#8A7AB5" opacity="0.35"/>
+          <line x1="120" y1="172" x2="250" y2="172" stroke="#8A7AB5" opacity="0.35"/>
+          <line x1="120" y1="182" x2="255" y2="182" stroke="#8A7AB5" opacity="0.35"/>
+          <line x1="120" y1="192" x2="210" y2="192" stroke="#8A7AB5" opacity="0.35"/>
+
+          <rect x="278" y="138" width="94" height="38" rx="8" fill="#DDEBDB" stroke="rgba(107,155,109,0.4)"/>
+          <text x="284" y="154" font-family="Inter" font-size="8" fill="#3D6B40" font-weight="600">TEACHERS</text>
+          <rect x="278" y="182" width="94" height="38" rx="8" fill="#F3DBD2" stroke="rgba(212,127,107,0.4)"/>
+          <text x="284" y="198" font-family="Inter" font-size="8" fill="#7E3E30" font-weight="600">STUDY LINKS</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>11</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 12 · SOLUTION CONCEPT                                   -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">09 · Solution</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">09</span> The solution</div>
+    <h1 class="slide-title">SARA — minimal, intelligent, calm</h1>
+    <p class="slide-sub">A single intelligent search understands intent — topic, book, or question — and organises results into four calm content zones. Teachers guide, AI supports, the library grounds everything.</p>
+
+    <div class="two-col">
+      <div class="left">
+        <p class="body">We propose a minimal and intelligent academic search platform that helps students <strong style="color:var(--ink)">efficiently find, access, and understand</strong> relevant literature.</p>
+        <p class="body">The system uses <span class="accent">intent-based search</span> (topic, book, or question) combined with simple filters to organise resources such as books, teacher-recommended materials, articles, and external learning content.</p>
+        <p class="body">By integrating <span class="accent">teacher guidance</span> and providing <span class="accent">AI support only when needed</span>, the platform ensures trustworthy and structured results while reducing cognitive load.</p>
+        <p class="body">Overall, it creates a calm, focused, and guided research experience that supports deeper and more effective learning.</p>
+      </div>
+
+      <div class="right">
+        <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-4);font-weight:600;margin-bottom:12px;">Design principles</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px;">Focus on personalization</div><div style="font-size:12px;color:var(--ink-3);line-height:1.45;">Results adapt to the learner, not the catalogue.</div></div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px;">One feature · universal surface</div><div style="font-size:12px;color:var(--ink-3);line-height:1.45;">A single search bar across every content type.</div></div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px;">Teacher ↔ Student ↔ University</div><div style="font-size:12px;color:var(--ink-3);line-height:1.45;">A link between the three, with AI as the glue.</div></div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px;">Reduce cognitive load</div><div style="font-size:12px;color:var(--ink-3);line-height:1.45;">Less UI noise; clear paths into each resource.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>12</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 13 · FEATURES & INFORMATION                             -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">10 · Features</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">10</span> Features &amp; Information</div>
+    <h1 class="slide-title">Four content zones, one calm surface</h1>
+
+    <div class="features-grid">
+      <div class="feature" data-c="ai">
+        <div class="feat-head">
+          <div class="feat-ico">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </div>
+          <h4>Search &amp; Discovery</h4>
+          <div class="num-pill">01</div>
+        </div>
+        <div class="ftext">A single search bar understands intent automatically — topic, book, or question — and suggests smart autocomplete as the student types.</div>
+        <ul>
+          <li>Intent detection · topic · book · question</li>
+          <li>Intelligent search suggestions</li>
+          <li>Keyword highlighting in results</li>
+        </ul>
+      </div>
+
+      <div class="feature" data-c="books">
+        <div class="feat-head">
+          <div class="feat-ico">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h13a3 3 0 013 3v13H7a3 3 0 01-3-3V4z"/><path d="M4 4v13a3 3 0 003 3"/></svg>
+          </div>
+          <h4>Filters &amp; Content</h4>
+          <div class="num-pill">02</div>
+        </div>
+        <div class="ftext">Four pill-shaped filters toggle content zones on and off. The bento grid dynamically reshapes to fill the viewport.</div>
+        <ul>
+          <li>Books · Teacher Resources · AI Insights · Study Links</li>
+          <li>Availability: Library · E-book · External</li>
+          <li>Dynamic bento layout on toggle</li>
+        </ul>
+      </div>
+
+      <div class="feature" data-c="teacher">
+        <div class="feat-head">
+          <div class="feat-ico">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+          </div>
+          <h4>Library &amp; Teachers</h4>
+          <div class="num-pill">03</div>
+        </div>
+        <div class="ftext">Books appear with covers, availability chips, and physical location — floor · aisle · shelf — so students can walk straight to the stack.</div>
+        <ul>
+          <li>Cover · Availability · Physical location</li>
+          <li>Teacher recommendations with short rationale</li>
+          <li>Best match highlighted, related books nearby</li>
+        </ul>
+      </div>
+
+      <div class="feature" data-c="links">
+        <div class="feat-head">
+          <div class="feat-ico">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l2.2 5.3L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.7L12 3z"/></svg>
+          </div>
+          <h4>AI Layer &amp; External Learning</h4>
+          <div class="num-pill">04</div>
+        </div>
+        <div class="ftext">AI surfaces a short summary with cited sources; external study links round out the picture with videos and open courseware.</div>
+        <ul>
+          <li>AI summaries · suggestions · guidance</li>
+          <li>Inline citations mapped to trusted sources</li>
+          <li>YouTube tutorials, MOOCs, lecture recordings</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>13</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 14 · ARCHITECTURE                                       -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">11 · Architecture</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">11</span> Interface architecture</div>
+    <h1 class="slide-title">A modular, bento-style research interface</h1>
+
+    <div class="arch-grid">
+      <div>
+        <p class="body" style="margin-bottom:10px;">The entry point is a <strong style="color:var(--ink)">prominent search bar</strong> that lets users define intent through topic, book, or question — the system then adapts results automatically.</p>
+        <p class="body" style="margin-bottom:10px;">A <strong style="color:var(--ink)">lightweight filter system</strong> on the side refines by source type and availability without overwhelming the interface.</p>
+        <p class="body" style="margin-bottom:10px;">The main body is structured into distinct blocks — <span class="accent">available resources</span>, <span class="accent">AI insights</span>, <span class="accent">teacher-curated materials</span>, and <span class="accent">external learning links</span>.</p>
+        <p class="body">These sections respond dynamically to the user's query, presenting all relevant information in parallel but visually separated — so users can scan, compare, and dive deeper without complexity.</p>
+      </div>
+
+      <div class="bento-preview">
+        <div class="bbox avail">
+          <div class="bb-head">
+            <div class="bb-ico">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a3 3 0 013 3v13H7a3 3 0 01-3-3V4z"/></svg>
+            </div>
+            Available Resources
+          </div>
+          <div class="bb-body">Best-match book ringed in amber · related suggestions in scroll</div>
+          <div class="mini-books">
+            <div class="mini-book b-1"></div>
+            <div class="mini-book b-2"></div>
+            <div class="mini-book b-3"></div>
+            <div class="mini-book b-4"></div>
+            <div class="mini-book b-5"></div>
+            <div class="mini-book b-2"></div>
+          </div>
+        </div>
+        <div class="bbox ai">
+          <div class="bb-head">
+            <div class="bb-ico">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z"/></svg>
+            </div>
+            AI Summary
+          </div>
+          <div class="bb-body">Cited summary with five sources · follow-up ask</div>
+        </div>
+        <div class="bbox teach">
+          <div class="bb-head">
+            <div class="bb-ico">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+            </div>
+            Teacher Resources
+          </div>
+          <div class="bb-body">Prof. recommendations</div>
+        </div>
+        <div class="bbox links">
+          <div class="bb-head">
+            <div class="bb-ico">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1"/><path d="M14 10a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1"/></svg>
+            </div>
+            Study Links
+          </div>
+          <div class="bb-body">YouTube · MOOCs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>14</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 15 · USER TESTING — SETUP                               -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">12 · User Testing</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">12</span> User testing</div>
+    <h1 class="slide-title">Putting the prototype in front of real students</h1>
+    <p class="slide-sub">We ran a short, informal testing round with two peers from other groups — first introducing the idea behind SARA, then handing them two tasks to complete on the prototype.</p>
+
+    <div class="test-grid">
+
+      <!-- SETUP PANEL -->
+      <div class="test-panel">
+        <h3>The setup</h3>
+        <div class="setup-steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-text"><strong>Recruited 2 participants</strong> — design students from different peer groups, unfamiliar with our project.</div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-text"><strong>Introduced the idea</strong> — explained, in one minute, what SARA is trying to solve and how it's structured.</div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text"><strong>Handed over the prototype</strong> — let them explore the interface for a moment to get a sense of the look and feel.</div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-text"><strong>Gave two tasks</strong> — one about searching, one about personalising — observing without intervening unless blocked.</div>
+          </div>
+        </div>
+
+        <div class="test-metrics">
+          <div class="t-metric"><div class="v">2</div><div class="k">Participants</div></div>
+          <div class="t-metric"><div class="v">2</div><div class="k">Tasks each</div></div>
+          <div class="t-metric"><div class="v">~12m</div><div class="k">Per session</div></div>
+        </div>
+      </div>
+
+      <!-- TASKS -->
+      <div class="task-stack">
+
+        <div class="task-card">
+          <div class="task-head">
+            <span class="task-tag t1">Task 01</span>
+            <h4>Search for a book</h4>
+          </div>
+          <p>Find a book on <strong style="color:var(--ink)">Speculative Design</strong> using the prototype's search. Type the query, pick a suggestion, and open the result.</p>
+          <div class="task-flow">
+            <span class="f-step">Type "SP"</span>
+            <span class="f-arr">→</span>
+            <span class="f-step">Review suggestions</span>
+            <span class="f-arr">→</span>
+            <span class="f-step">Select book</span>
+            <span class="f-arr">→</span>
+            <span class="f-step">See results</span>
+          </div>
+        </div>
+
+        <div class="task-card">
+          <div class="task-head">
+            <span class="task-tag t2">Task 02</span>
+            <h4>Personalise the dashboard</h4>
+          </div>
+          <p>Explore the interface freely, then use the <strong style="color:var(--ink)">filter panel</strong> to tailor the view to your own way of learning and researching.</p>
+          <div class="task-flow">
+            <span class="f-step">Explore UI</span>
+            <span class="f-arr">→</span>
+            <span class="f-step">Open filters</span>
+            <span class="f-arr">→</span>
+            <span class="f-step">Toggle combinations</span>
+            <span class="f-arr">→</span>
+            <span class="f-step">Settle on a view</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>15</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 16 · USER TESTING — RESULTS                             -->
+<!-- ============================================================ -->
+<section class="page">
+  <div class="page-head">
+    <span class="slide-id">13 · Results</span>
+    <span class="brand"><span class="mark">S</span> SARA · Case Study</span>
+  </div>
+  <div class="page-body">
+    <div class="section-chip"><span class="num">13</span> What we learned</div>
+    <h1 class="slide-title">The minimal goal held up — both participants finished smoothly</h1>
+    <p class="slide-sub">Both students completed both tasks with only a one-minute product introduction. The interface stayed out of the way — no instructions needed during the tasks themselves.</p>
+
+    <div class="results-grid">
+
+      <div class="result-card" data-c="books">
+        <div class="r-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+        <h4>Search felt familiar</h4>
+        <p>Both participants typed the query and picked from suggestions without any prompting — it behaved like the Google pattern they already use.</p>
+      </div>
+
+      <div class="result-card" data-c="ai">
+        <div class="r-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h12M3 12h18M3 17h9"/><circle cx="19" cy="17" r="2"/></svg></div>
+        <h4>Filters were discoverable</h4>
+        <p>The sidebar was found quickly. Participants toggled combinations organically — personalising the dashboard without needing instructions.</p>
+      </div>
+
+      <div class="result-card" data-c="teacher">
+        <div class="r-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a8 8 0 018 8c0 5-8 12-8 12S4 15 4 10a8 8 0 018-8z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <h4>Low cognitive load</h4>
+        <p>Neither participant reported overwhelm. The layout let them focus on the task rather than the UI — the core design goal we set out to achieve.</p>
+      </div>
+
+      <div class="result-card" data-c="links">
+        <div class="r-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 7-7"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <h4>Minor guidance, not in-task</h4>
+        <p>Both needed a brief product intro up front; once given, they moved through the tasks self-directed, with no hand-holding during the flow.</p>
+      </div>
+
+    </div>
+
+    <div class="verbatim">
+      <div class="quote-card">
+        <div class="q-avatar">P1</div>
+        <div>
+          <div class="q-body">"It feels calm. I didn't have to think about where to click — I just searched, and it gave me everything I needed in one place."</div>
+          <div class="q-who">Participant 1 · MA Design</div>
+        </div>
+      </div>
+      <div class="quote-card q2">
+        <div class="q-avatar">P2</div>
+        <div>
+          <div class="q-body">"The filters were the fun part — I kept turning things off to see what the page would do. It's nice that it reshapes instead of just hiding stuff."</div>
+          <div class="q-who">Participant 2 · MA Design (AI &amp; Tech)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-callout">
+      <div class="cl-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <div class="cl-text">
+        <span class="cl-tag">Goal met</span>
+        <strong>The minimalism hypothesis held.</strong> Both participants completed both tasks smoothly with a brief intro and no in-task guidance — SARA stayed out of the way and let the research happen.
+      </div>
+    </div>
+
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>16</span></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PAGE 17 · CLOSING                                            -->
+<!-- ============================================================ -->
+<section class="page closing">
+  <div class="page-head"></div>
+  <div class="page-body" style="align-items:center;justify-content:center;">
+    <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.15em;color:var(--ink-4);font-weight:600;margin-bottom:24px;">Thank you</div>
+    <h1>SARA</h1>
+    <div class="tagline">One search. A calmer way to research.</div>
+    <div class="dot-row">
+      <span class="d1"></span><span class="d2"></span><span class="d3"></span><span class="d4"></span>
+    </div>
+  </div>
+  <div class="page-foot"><span>SARA · Intelligent Research Assistant</span><span>17</span></div>
+</section>
+
+</body>
+</html>
