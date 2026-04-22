@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SARA — Intelligent Research Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  :root {
+    --bg: #FFFFFF;
+    --bg-soft: #F7F7F7;
+    --bg-softer: #FAFAFA;
+    --border: #EBEBEB;
+    --border-strong: #DDDDDD;
+    --ink: #1F1F1F;
+    --ink-2: #484848;
+    --ink-3: #717171;
+    --ink-4: #B0B0B0;
+    --hover: #F2F2F2;
+
+    /* Feature accents — colored icons only */
+    --c-books: #E09F56;          /* warm amber */
+    --c-books-soft: rgba(224,159,86,0.12);
+
+    --c-teacher: #6B9B6D;         /* sage green */
+    --c-teacher-soft: rgba(107,155,109,0.12);
+
+    --c-ai: #8A7AB5;              /* soft purple */
+    --c-ai-soft: rgba(138,122,181,0.12);
+
+    --c-links: #D47F6B;           /* dusty coral */
+    --c-links-soft: rgba(212,127,107,0.12);
+
+    /* Black primary glow for active filter */
+    --ink-glow: rgba(31,31,31,0.10);
+    --ink-glow-strong: rgba(31,31,31,0.18);
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 6px 20px rgba(0,0,0,0.06);
+    --shadow-lg: 0 14px 44px rgba(0,0,0,0.10);
+    --radius: 14px;
+    --radius-lg: 20px;
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input { font-family: inherit; }
+  ::selection { background: #222; color: #fff; }
+  svg { display: block; }
+
+  /* ===== MODE TOGGLE ===== */
+  body.mode-landing .app { display: none; }
+  body.mode-landing .landing-screen { display: flex; }
+  body.mode-results .app { display: grid; }
+  body.mode-results .landing-screen { display: none; }
+
+  /* ===== LANDING SCREEN ===== */
+  .landing-screen {
+    height: 100vh; width: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 0 28px;
+    gap: 28px;
+    background:
+      radial-gradient(ellipse at top, rgba(138,122,181,0.05), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(224,159,86,0.04), transparent 60%),
+      #fff;
+    animation: landingFadeIn .5s ease;
+  }
+  @keyframes landingFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .landing-brand {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .landing-brand .logo-mark {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: #1F1F1F; color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 28px;
+  }
+  .landing-brand .landing-name {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .landing-title {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    text-align: center;
+    max-width: 700px;
+    line-height: 1.15;
+    margin-bottom: 2px;
+  }
+  .landing-sub-copy {
+    font-size: 15px;
+    color: var(--ink-3);
+    text-align: center;
+    max-width: 540px;
+    margin-top: -14px;
+  }
+  .landing-search-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+  }
+  .landing-search-wrap .search {
+    padding: 14px 14px 14px 26px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+  }
+  .landing-search-wrap .search input {
+    font-size: 16px;
+  }
+  .landing-search-wrap .search .s-btn {
+    height: 42px; padding: 0 26px; font-size: 14px;
+  }
+  .landing-examples {
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap; justify-content: center;
+    margin-top: 4px;
+  }
+  .landing-examples .ex-label {
+    font-size: 12px; color: var(--ink-3);
+  }
+  .landing-examples button {
+    font-size: 12.5px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink-2);
+    transition: all .15s;
+  }
+  .landing-examples button:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .landing-foot {
+    position: absolute; bottom: 22px;
+    font-size: 11px; color: var(--ink-4);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .landing-foot .dot { width: 6px; height: 6px; border-radius: 50%; background: #37B34A; box-shadow: 0 0 0 2px rgba(55,179,74,0.2); }
+
+  /* ===== APP SHELL ===== */
+  .app {
+    display: none;
+    grid-template-rows: 76px 1fr;
+    height: 100vh;
+    max-height: 100vh;
+  }
+
+  /* ===== TOPBAR ===== */
+  .topbar {
+    display: grid;
+    grid-template-columns: 200px 1fr 160px;
+    align-items: center;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: #1F1F1F; color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 15px;
+  }
+  .brand .name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .brand .sub { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+
+  .search-wrap { position: relative; max-width: 920px; width: 100%; justify-self: center; }
+  .search {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 10px 10px 24px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s, border-color .2s;
+  }
+  .search:focus-within { box-shadow: var(--shadow-md); border-color: #BFBFBF; }
+  .search .s-icon { color: var(--ink-3); flex-shrink: 0; }
+  .search input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 15px; padding: 8px 4px; color: var(--ink);
+  }
+  .search input::placeholder { color: var(--ink-4); }
+  .search .s-btn {
+    background: #1F1F1F; color: #fff;
+    height: 38px; padding: 0 22px;
+    border-radius: 999px;
+    font-size: 13.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background .15s, transform .1s;
+  }
+  .search .s-btn:hover { background: #000; }
+  .search .s-btn:active { transform: scale(0.97); }
+
+  /* Typeahead */
+  .suggestions {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+    padding: 8px;
+    z-index: 40;
+    max-height: 360px; overflow-y: auto;
+    opacity: 0; transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity .15s, transform .15s;
+  }
+  .suggestions.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .suggest-head {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-4); padding: 10px 14px 6px; font-weight: 600;
+  }
+  .suggest-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px; color: var(--ink);
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .suggest-item:hover, .suggest-item.focused { background: var(--bg-soft); }
+  .suggest-icon {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .suggest-icon.k-topic    { background: var(--c-ai-soft);    color: var(--c-ai); }
+  .suggest-icon.k-book     { background: var(--c-books-soft); color: var(--c-books); }
+  .suggest-icon.k-question { background: var(--c-teacher-soft); color: var(--c-teacher); }
+  .suggest-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .suggest-text mark { background: transparent; color: var(--ink); font-weight: 700; }
+  .suggest-kind {
+    font-size: 10.5px; color: var(--ink-3);
+    padding: 3px 9px; border: 1px solid var(--border);
+    border-radius: 999px; font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .user-area { display: flex; align-items: center; gap: 8px; justify-self: end; }
+  .icon-btn {
+    width: 36px; height: 36px; display: grid; place-items: center;
+    border-radius: 50%; color: var(--ink-2);
+    transition: background .15s;
+  }
+  .icon-btn:hover { background: var(--hover); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #3a3a3a, #1a1a1a);
+    color: #fff; display: grid; place-items: center;
+    font-weight: 600; font-size: 11.5px;
+    border: 1px solid var(--border);
+  }
+
+  /* ===== MAIN ===== */
+  .content {
+    display: grid;
+    grid-template-columns: 236px 1fr;
+    gap: 20px;
+    padding: 22px 28px;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ===== FILTERS ===== */
+  .filters { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
+  .filter-head {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-4); font-weight: 600;
+    padding: 2px 6px 4px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .filter-head .reset {
+    font-size: 11px; color: var(--ink-3); text-decoration: underline;
+    text-transform: none; letter-spacing: 0; font-weight: 400;
+    cursor: pointer;
+  }
+  .filter-head .reset:hover { color: var(--ink); }
+
+  /* Filter button — line icons, colored strokes, black glow when selected */
+  .filter-btn {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%;
+    padding: 12px 18px 12px 14px;      /* less left padding since icon sits there */
+    border: 1px solid var(--border);
+    border-radius: 999px;              /* pill like search bar */
+    background: #fff;
+    text-align: left;
+    min-height: 58px;                  /* reduced from 70 */
+    transition: all .22s ease;
+    position: relative;
+  }
+  .filter-btn:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .filter-btn .fi {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    color: var(--c);                   /* colored line icon only */
+    transition: transform .22s ease;
+  }
+  .filter-btn .fbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .filter-btn .flabel {
+    font-size: 13.5px; font-weight: 600; color: var(--ink);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    line-height: 1.2;
+  }
+  .filter-btn .fcount {
+    font-size: 11.5px; color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  /* feature color vars per filter (icon only) */
+  .filter-btn[data-f="books"]   { --c: var(--c-books); }
+  .filter-btn[data-f="teacher"] { --c: var(--c-teacher); }
+  .filter-btn[data-f="ai"]      { --c: var(--c-ai); }
+  .filter-btn[data-f="links"]   { --c: var(--c-links); }
+
+  /* Selected: subtle darker border, soft shadow — does NOT overpower content */
+  .filter-btn.active {
+    border-color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .filter-btn.active .fi { transform: scale(1.04); }
+
+  .filter-note {
+    margin-top: auto;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-softer);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    display: flex; gap: 10px; align-items: flex-start;
+    line-height: 1.45;
+  }
+  .filter-note .dot { width: 7px; height: 7px; border-radius: 50%; background: #37B34A; margin-top: 5px; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(55,179,74,0.14); }
+  .filter-note strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+
+  /* ===== BENTO ===== */
+  .bento {
+    display: grid;
+    gap: 16px;
+    min-width: 0; min-height: 0;
+    height: 100%;
+    transition: grid-template-columns .4s ease, grid-template-rows .4s ease;
+  }
+  .tile {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    min-height: 0; min-width: 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 6px 16px rgba(0,0,0,0.04);
+    transition: opacity .3s, transform .3s, box-shadow .2s;
+  }
+  .tile:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.05), 0 10px 28px rgba(0,0,0,0.06); }
+  .tile.hidden {
+    opacity: 0; transform: scale(0.96);
+    pointer-events: none;
+    display: none;
+  }
+  .tile-available { grid-area: available; }
+  .tile-ai { grid-area: ai; }
+  .tile-teacher { grid-area: teacher; }
+  .tile-links { grid-area: links; }
+
+  /* Grid templates */
+  .bento[data-state="1111"] {
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: 1.05fr 1fr 1fr;
+    grid-template-areas:
+      "available available"
+      "ai        teacher"
+      "ai        links";
+  }
+  .bento[data-state="0111"] {
+    grid-template-columns: 1.5fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+      "ai teacher"
+      "ai links";
+  }
+  .bento[data-state="1011"] {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.1fr 1fr 1fr;
+    grid-template-areas:
+      "available available"
+      "teacher   teacher"
+      "links     links";
+  }
+  .bento[data-state="1101"] {
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: 1.05fr 1fr 1fr;
+    grid-template-areas:
+      "available available"
+      "ai        links"
+      "ai        links";
+  }
+  .bento[data-state="1110"] {
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: 1.05fr 1fr 1fr;
+    grid-template-areas:
+      "available available"
+      "ai        teacher"
+      "ai        teacher";
+  }
+  .bento[data-state="0011"] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "teacher" "links"; }
+  .bento[data-state="0101"] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "ai" "links"; }
+  .bento[data-state="0110"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; grid-template-areas: "ai teacher"; }
+  .bento[data-state="1001"] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "available" "links"; }
+  .bento[data-state="1010"] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "available" "teacher"; }
+  .bento[data-state="1100"] { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; grid-template-areas: "available" "ai"; }
+  .bento[data-state="0001"] { grid-template-columns: 1fr; grid-template-rows: 1fr; grid-template-areas: "links"; }
+  .bento[data-state="0010"] { grid-template-columns: 1fr; grid-template-rows: 1fr; grid-template-areas: "teacher"; }
+  .bento[data-state="0100"] { grid-template-columns: 1fr; grid-template-rows: 1fr; grid-template-areas: "ai"; }
+  .bento[data-state="1000"] { grid-template-columns: 1fr; grid-template-rows: 1fr; grid-template-areas: "available"; }
+  .bento[data-state="0000"] { grid-template-columns: 1fr; grid-template-rows: 1fr; grid-template-areas: "empty"; }
+
+  .empty-state {
+    grid-area: empty;
+    display: none;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 10px;
+    color: var(--ink-3);
+    text-align: center;
+  }
+  .bento[data-state="0000"] .empty-state { display: flex; }
+  .empty-state .big { font-size: 16px; font-weight: 600; color: var(--ink); }
+
+  /* Tile head shared */
+  .t-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-shrink: 0; }
+  .t-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13.5px; font-weight: 600; color: var(--ink);
+  }
+  .t-ico {
+    width: 26px; height: 26px; border-radius: 8px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .t-ico.c-books   { background: var(--c-books-soft);   color: var(--c-books); }
+  .t-ico.c-teacher { background: var(--c-teacher-soft); color: var(--c-teacher); }
+  .t-ico.c-ai      { background: var(--c-ai-soft);      color: var(--c-ai); }
+  .t-ico.c-links   { background: var(--c-links-soft);   color: var(--c-links); }
+
+  /* Hide scrollbars globally on scroll containers */
+  .books-row,
+  .related-books,
+  .teacher-list,
+  .links-list,
+  .ai-body {
+    scrollbar-width: none;
+  }
+  .books-row::-webkit-scrollbar,
+  .related-books::-webkit-scrollbar,
+  .teacher-list::-webkit-scrollbar,
+  .links-list::-webkit-scrollbar,
+  .ai-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  /* ===== AVAILABLE RESOURCES (best match + divider + related) ===== */
+  .books-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    flex: 1; min-height: 0;
+    padding: 14px 0 2px;
+    scroll-behavior: smooth;
+    align-items: center;    /* vertically center best match with related books */
+  }
+  /* Best match column — aligned with related books */
+  .best-match-col {
+    display: flex; flex-direction: column;
+    flex: 0 0 auto;
+  }
+  .best-match-col .book-card {
+    position: relative;
+    padding: 8px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1.5px solid var(--c-books);
+    box-shadow: 0 0 0 4px var(--c-books-soft), 0 10px 24px rgba(224,159,86,0.18);
+  }
+  .best-badge {
+    position: absolute;
+    top: -10px; left: 10px;
+    background: var(--c-books);
+    color: #fff;
+    font-size: 9.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 3px 9px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 4px;
+    z-index: 3;
+    box-shadow: 0 4px 10px rgba(224,159,86,0.35);
+  }
+  .best-badge .star { font-size: 10px; }
+
+  /* Vertical divider */
+  .vdiv {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+    flex: 0 0 auto;
+    padding: 10px 6px 6px;
+  }
+  .vdiv-line {
+    flex: 1;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--border-strong), transparent);
+    min-height: 20px;
+  }
+  .vdiv-label {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-4);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-weight: 600;
+    padding: 4px 0;
+    white-space: nowrap;
+  }
+
+  /* Related column */
+  .related-col {
+    display: flex; flex-direction: column;
+    flex: 1; min-width: 0;
+  }
+  .related-books {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    flex: 1;
+    align-items: center;
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 44px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 44px), transparent 100%);
+  }
+
+  /* Books-only state: expand into a grid, no scroll */
+  .bento[data-state="1000"] .books-row {
+    align-items: flex-start;
+    padding: 14px 4px;
+  }
+  .bento[data-state="1000"] .vdiv { align-self: stretch; padding: 10px 6px; }
+  .bento[data-state="1000"] .related-col { display: flex; flex-direction: column; }
+  .bento[data-state="1000"] .related-books {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px 18px;
+    overflow: hidden;
+    flex: 1;
+    align-content: start;
+    align-items: start;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .bento[data-state="1000"] .related-books .book-card {
+    flex: none;
+    width: 100%;
+  }
+
+  .book-card {
+    flex: 0 0 260px;
+    display: flex; flex-direction: row;     /* horizontal: cover left, details right */
+    gap: 12px;
+    background: #fff;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .2s ease;
+    padding: 0;
+    align-items: flex-start;
+  }
+  .book-card:hover { transform: translateY(-3px); }
+  .book-cover {
+    width: 80px; height: 118px;
+    border-radius: 8px;
+    position: relative; overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #2a2a2a;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+    flex-shrink: 0;
+  }
+  .best-match-col { flex: 0 0 300px; }
+  .best-match-col .book-card { flex: 1 1 auto; }
+  .best-match-col .book-cover { width: 90px; height: 128px; }
+  .book-info {
+    flex: 1; min-width: 0;
+    padding: 2px 2px 2px 0;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .book-title {
+    font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.3;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .book-author { font-size: 11px; color: var(--ink-3); }
+  .book-chips { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .chip {
+    font-size: 9.5px; padding: 2px 7px; border-radius: 999px;
+    font-weight: 500;
+    background: var(--bg-soft); color: var(--ink-2);
+  }
+  .chip.available { background: rgba(107,155,109,0.15); color: #3D6B40; }
+  .chip.ebook { background: var(--bg-soft); color: var(--ink-2); }
+  .chip.loan { background: rgba(224,159,86,0.15); color: #8A5F2A; }
+
+  .book-location {
+    display: flex; align-items: flex-start; gap: 4px;
+    margin-top: 6px;
+    font-size: 10.5px; color: var(--ink-3);
+    line-height: 1.35;
+  }
+  .book-location svg { flex-shrink: 0; margin-top: 1px; color: var(--c-teacher); }
+  .book-location .loc-text { min-width: 0; }
+  .book-location .loc-text strong { color: var(--ink-2); font-weight: 600; }
+
+  /* ===== AI SUMMARY ===== */
+  .tile-ai { position: relative; }
+  .ai-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px;
+    background: var(--c-ai); color: #fff;
+    font-size: 10.5px; font-weight: 500;
+  }
+  .ai-sparkle { animation: pulse 2s ease-in-out infinite; font-size: 9px; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .ai-body {
+    font-size: 13.5px; line-height: 1.65; color: var(--ink-2);
+    flex: 1; min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 14px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 14px), transparent 100%);
+  }
+  .ai-body em { font-style: italic; color: var(--ink); }
+  .ai-body strong { font-weight: 600; color: var(--ink); }
+  .cite {
+    display: inline-grid; place-items: center;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--c-ai-soft);
+    color: var(--c-ai);
+    font-size: 10.5px; font-weight: 600;
+    margin: 0 2px;
+    transition: all .15s;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .cite:hover, .cite.active { background: var(--c-ai); color: #fff; transform: scale(1.1); }
+
+  .ai-sources {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin: 10px 0 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .ai-source {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 4px;
+    border: 1px solid var(--border); border-radius: 999px;
+    font-size: 11px; color: var(--ink-2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .ai-source:hover, .ai-source.active {
+    background: var(--c-ai); color: #fff; border-color: var(--c-ai);
+  }
+  .ai-source .num {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--c-ai-soft); color: var(--c-ai);
+    display: grid; place-items: center; font-size: 10px; font-weight: 600;
+  }
+  .ai-source.active .num, .ai-source:hover .num { background: rgba(255,255,255,0.2); color: #fff; }
+
+  .followup {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 8px 8px 16px;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--bg-softer);
+    transition: all .2s;
+  }
+  .followup:focus-within { background: #fff; border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+  .followup svg.pencil { color: var(--ink-3); flex-shrink: 0; }
+  .followup input { flex: 1; border: none; outline: none; background: transparent; font-size: 12.5px; }
+  .followup input::placeholder { color: var(--ink-4); }
+  .followup .send {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #1F1F1F;
+    display: grid; place-items: center;
+    transition: background .15s, transform .1s;
+    flex-shrink: 0;
+  }
+  .followup .send:hover { background: #000; }
+  .followup .send:active { transform: scale(0.94); }
+  .followup .send svg { stroke: #FFFFFF; }
+
+  /* ===== TEACHER ===== */
+  .teacher-list {
+    display: flex; flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    flex: 1; min-height: 0;
+    padding-right: 4px;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
+  }
+  .t-card {
+    display: flex; gap: 10px;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-softer);
+    cursor: pointer;
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+  .t-card:hover { background: #fff; border-color: var(--c-teacher); box-shadow: 0 0 0 2px var(--c-teacher-soft); }
+  .t-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; font-size: 11.5px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .av-1 { background: linear-gradient(135deg, #7F9975, #3E5A3E); }
+  .av-2 { background: linear-gradient(135deg, #8DAE84, #4E6F4E); }
+  .av-3 { background: linear-gradient(135deg, #6B9B6D, #355636); }
+  .t-info { min-width: 0; flex: 1; }
+  .t-name { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .t-course { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+  .t-rec { font-size: 12px; color: var(--ink-2); margin-top: 6px; line-height: 1.4; }
+  .t-rec em { font-style: italic; color: var(--ink); }
+
+  /* ===== STUDY LINKS ===== */
+  .links-list {
+    display: flex; flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    flex: 1; min-height: 0;
+    padding-right: 4px;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 24px), transparent 100%);
+  }
+  .lnk {
+    display: flex; gap: 10px;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+  .lnk:hover { border-color: var(--c-links); box-shadow: 0 0 0 2px var(--c-links-soft); }
+  .lnk-thumb {
+    width: 82px; height: 56px; border-radius: 8px;
+    position: relative; flex-shrink: 0;
+    display: grid; place-items: center;
+    background-size: cover; background-position: center;
+    background-color: #444;
+    overflow: hidden;
+  }
+  .lnk-thumb::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.45));
+  }
+  .lnk-thumb .play {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(255,255,255,0.95); color: #1F1F1F;
+    display: grid; place-items: center;
+    z-index: 1;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .lnk-thumb .dur {
+    position: absolute; right: 4px; bottom: 4px;
+    font-size: 9.5px; color: #fff;
+    background: rgba(0,0,0,0.75);
+    padding: 1px 5px; border-radius: 3px;
+    z-index: 2;
+  }
+  .lnk-info { min-width: 0; flex: 1; }
+  .lnk-title { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.3;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .lnk-src { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
+
+  /* ===== RESULTS ENTRY ANIMATION ===== */
+  body.mode-results .tile { animation: tileEnter .45s ease both; }
+  body.mode-results .tile-available { animation-delay: .05s; }
+  body.mode-results .tile-ai        { animation-delay: .15s; }
+  body.mode-results .tile-teacher   { animation-delay: .25s; }
+  body.mode-results .tile-links     { animation-delay: .35s; }
+  @keyframes tileEnter {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 1100px) {
+    .content { grid-template-columns: 200px 1fr; padding: 16px 20px; }
+  }
+  @media (max-width: 860px) {
+    html, body { overflow: auto; }
+    .app { grid-template-rows: 72px auto; height: auto; }
+    .content { grid-template-columns: 1fr; overflow: visible; height: auto; }
+    .bento { height: auto; }
+    .filters { flex-direction: row; flex-wrap: wrap; }
+    .filter-btn { flex: 1 1 calc(50% - 10px); }
+    .landing-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body class="mode-landing">
+
+<!-- ============ LANDING SCREEN ============ -->
+<div class="landing-screen" id="landingScreen">
+  <div class="landing-brand">
+    <div class="logo-mark">S</div>
+    <div class="landing-name">SARA</div>
+  </div>
+
+  <h1 class="landing-title">What are you researching today?</h1>
+  <div class="landing-sub-copy">One search across your library, your teachers' recommendations, AI insights, and study materials.</div>
+
+  <div class="landing-search-wrap search-wrap">
+    <div class="search">
+      <svg class="s-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="landingSearch" type="text" placeholder="Search a topic, a book, or ask a question…" autocomplete="off" />
+      <button class="s-btn" onclick="submitLanding()"><span>Search</span></button>
+    </div>
+    <div class="suggestions" id="landingSuggestions">
+      <div class="suggest-head">Smart suggestions</div>
+      <div id="landingSuggestList"></div>
+    </div>
+  </div>
+
+  <div class="landing-examples">
+    <span class="ex-label">Try:</span>
+    <button onclick="applyLandingPick('Speculative Design')">Speculative Design</button>
+    <button onclick="applyLandingPick('Design Fiction')">Design Fiction</button>
+    <button onclick="applyLandingPick('The Design of Everyday Things')">The Design of Everyday Things</button>
+    <button onclick="applyLandingPick('AI Ethics in HCI')">AI Ethics in HCI</button>
+  </div>
+
+  <div class="landing-foot"><span class="dot"></span> Connected · Bauhaus University Library · 24,112 titles</div>
+</div>
+
+<!-- ============ APP (RESULTS) ============ -->
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand" onclick="goToLanding()">
+      <div class="logo-mark">S</div>
+      <div>
+        <div class="name">SARA</div>
+        <div class="sub">Research Assistant</div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search">
+        <svg class="s-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="mainSearch" type="text" value="" placeholder="Search a topic, a book, or ask a question…" autocomplete="off" />
+        <button class="s-btn" onclick="runSearch()"><span>Search</span></button>
+      </div>
+      <div class="suggestions" id="suggestions">
+        <div class="suggest-head">Smart suggestions</div>
+        <div id="suggestList"></div>
+      </div>
+    </div>
+
+    <div class="user-area">
+      <button class="icon-btn" onclick="goToLanding()" title="New search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="icon-btn" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9zM10 21a2 2 0 004 0"/></svg>
+      </button>
+      <div class="avatar" title="Charanpreet Singh">CS</div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="content">
+
+    <!-- FILTERS -->
+    <aside class="filters">
+      <div class="filter-head">
+        <span>Filter results</span>
+        <span class="reset" onclick="resetFilters()">Reset</span>
+      </div>
+
+      <button class="filter-btn active" data-f="books" onclick="toggleFilter(this)">
+        <span class="fi">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a3 3 0 013 3v13H7a3 3 0 01-3-3V4z"/><path d="M4 4v13a3 3 0 003 3"/><path d="M8 8h8"/></svg>
+        </span>
+        <span class="fbody">
+          <span class="flabel">Books</span>
+          <span class="fcount">124 titles</span>
+        </span>
+      </button>
+
+      <button class="filter-btn active" data-f="teacher" onclick="toggleFilter(this)">
+        <span class="fi">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+        </span>
+        <span class="fbody">
+          <span class="flabel">Teacher Resources</span>
+          <span class="fcount">12 recommendations</span>
+        </span>
+      </button>
+
+      <button class="filter-btn active" data-f="ai" onclick="toggleFilter(this)">
+        <span class="fi">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.7L12 3z"/></svg>
+        </span>
+        <span class="fbody">
+          <span class="flabel">AI Insights</span>
+          <span class="fcount">6 sources</span>
+        </span>
+      </button>
+
+      <button class="filter-btn active" data-f="links" onclick="toggleFilter(this)">
+        <span class="fi">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1l-1 1"/><path d="M14 10a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1-1"/></svg>
+        </span>
+        <span class="fbody">
+          <span class="flabel">Study Links</span>
+          <span class="fcount">48 materials</span>
+        </span>
+      </button>
+
+      <div class="filter-note">
+        <span class="dot"></span>
+        <span><strong>Live library</strong>Connected · Bauhaus University · 24,112 titles</span>
+      </div>
+    </aside>
+
+    <!-- BENTO -->
+    <section class="bento" id="bento" data-state="1111">
+
+      <div class="empty-state">
+        <div class="big">No filters selected</div>
+        <div>Turn on at least one filter to see results.</div>
+      </div>
+
+      <!-- AVAILABLE RESOURCES -->
+      <div class="tile tile-available">
+        <div class="t-head">
+          <div class="t-title">
+            <span class="t-ico c-books">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h13a3 3 0 013 3v13H7a3 3 0 01-3-3V4z"/><path d="M4 4v13a3 3 0 003 3"/></svg>
+            </span>
+            Available Resources
+          </div>
+        </div>
+
+        <div class="books-row">
+
+          <!-- BEST MATCH -->
+          <div class="best-match-col">
+            <div class="book-card">
+              <div class="book-cover" style="background-image:url('Books/214933.jpg');"></div>
+              <div class="book-info">
+                <div class="book-title">Speculative Everything</div>
+                <div class="book-author">Dunne &amp; Raby · 2013</div>
+                <div class="book-chips"><span class="chip available">Available</span></div>
+                <div class="book-location">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <span class="loc-text"><strong>Floor 2</strong> · Design Studies · Aisle D · Shelf 14</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DIVIDER -->
+          <div class="vdiv">
+            <div class="vdiv-line"></div>
+            <div class="vdiv-label">Related</div>
+            <div class="vdiv-line"></div>
+          </div>
+
+          <!-- RELATED -->
+          <div class="related-col">
+            <div class="related-books">
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/4-silhouette-667x1024.jpg.webp');"></div>
+                <div class="book-info">
+                  <div class="book-title">Discursive Design</div>
+                  <div class="book-author">Tharp &amp; Tharp</div>
+                  <div class="book-chips"><span class="chip available">2 copies</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <span class="loc-text"><strong>Floor 2</strong> · Aisle D · Shelf 16</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/61UfuDTERaL._AC_UL600_SR600,600_.jpg');"></div>
+                <div class="book-info">
+                  <div class="book-title">Design Fiction</div>
+                  <div class="book-author">Julian Bleecker</div>
+                  <div class="book-chips"><span class="chip ebook">E-book</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+                    <span class="loc-text">Digital only · Open in reader</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/61xcLyrbLpL._AC_UF894,1000_QL80_.jpg');"></div>
+                <div class="book-info">
+                  <div class="book-title">Critical Design in Context</div>
+                  <div class="book-author">Matt Malpass</div>
+                  <div class="book-chips"><span class="chip available">Available</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <span class="loc-text"><strong>Floor 2</strong> · Aisle D · Shelf 15</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/9780226822952.jpg');"></div>
+                <div class="book-info">
+                  <div class="book-title">Imaginary Futures</div>
+                  <div class="book-author">Richard Barbrook</div>
+                  <div class="book-chips"><span class="chip loan">Loan · Apr 28</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span class="loc-text">Returns <strong>Apr 28</strong> · Reserve a copy</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/a99db7ea01ae9e47114aee1f2d7f96d1.jpg');"></div>
+                <div class="book-info">
+                  <div class="book-title">Adversarial Design</div>
+                  <div class="book-author">Carl DiSalvo</div>
+                  <div class="book-chips"><span class="chip available">Available</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <span class="loc-text"><strong>Floor 3</strong> · Aisle B · Shelf 07</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/contemporary-fiction-night-time-book-cover-design-template-1be47835c3058eb42211574e0c4ed8bf.webp');"></div>
+                <div class="book-info">
+                  <div class="book-title">Design as Future-Making</div>
+                  <div class="book-author">Yelavich &amp; Adams</div>
+                  <div class="book-chips"><span class="chip ebook">E-book</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+                    <span class="loc-text">Digital only · Open in reader</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/tlp_hero_kindle-book-covers-3ccf99c330ac08940e85222819525b47.jpg');"></div>
+                <div class="book-info">
+                  <div class="book-title">Hertzian Tales</div>
+                  <div class="book-author">Anthony Dunne</div>
+                  <div class="book-chips"><span class="chip available">Available</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <span class="loc-text"><strong>Floor 2</strong> · Aisle D · Shelf 14</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/image-6.jpeg');"></div>
+                <div class="book-info">
+                  <div class="book-title">The Poetics of Space</div>
+                  <div class="book-author">Gaston Bachelard</div>
+                  <div class="book-chips"><span class="chip available">Available</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <span class="loc-text"><strong>Floor 1</strong> · Philosophy · Aisle A · Shelf 22</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="book-card">
+                <div class="book-cover" style="background-image:url('Books/Harry_Potter_and_the_Cursed_Child_Special_Rehearsal_Edition_Book_Cover.jpg');"></div>
+                <div class="book-info">
+                  <div class="book-title">Reframing Futures</div>
+                  <div class="book-author">Lisa Grocott</div>
+                  <div class="book-chips"><span class="chip ebook">E-book</span></div>
+                  <div class="book-location">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+                    <span class="loc-text">Digital only · Open in reader</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- AI SUMMARY -->
+      <div class="tile tile-ai">
+        <div class="t-head">
+          <div class="t-title">
+            <span class="ai-badge"><span class="ai-sparkle">✦</span> AI Summary</span>
+          </div>
+        </div>
+        <div class="ai-body">
+          <strong>Speculative Design</strong> is a critical design practice that uses hypothetical scenarios and artifacts to provoke discussion about possible, probable, and preferable futures<span class="cite" data-c="1">1</span>. Pioneered by <em>Anthony Dunne</em> and <em>Fiona Raby</em> at the Royal College of Art<span class="cite" data-c="2">2</span>, the approach shifts design from problem-solving to problem-finding — asking <em>"what if"</em> rather than <em>"how might we"</em><span class="cite" data-c="3">3</span>. It sits within a family of critical, discursive, and design-fiction practices<span class="cite" data-c="4">4</span>, and is increasingly applied to AI ethics and climate futures<span class="cite" data-c="5">5</span>.
+        </div>
+        <div class="ai-sources">
+          <button class="ai-source" data-c="1"><span class="num">1</span> Dunne &amp; Raby · 2013</button>
+          <button class="ai-source" data-c="2"><span class="num">2</span> Malpass · 2017</button>
+          <button class="ai-source" data-c="3"><span class="num">3</span> Auger · 2013</button>
+          <button class="ai-source" data-c="4"><span class="num">4</span> Ward · 2019</button>
+          <button class="ai-source" data-c="5"><span class="num">5</span> DiSalvo · 2012</button>
+        </div>
+        <div class="followup">
+          <svg class="pencil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M4 10l2 2M20 10l-2 2M12 21v-3M7 14h10M10 18h4"/></svg>
+          <input type="text" placeholder="Ask a follow-up — e.g. how does it differ from critical design?" />
+          <button class="send" aria-label="Send">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- TEACHER RESOURCES -->
+      <div class="tile tile-teacher">
+        <div class="t-head">
+          <div class="t-title">
+            <span class="t-ico c-teacher">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+            </span>
+            Teacher Resources
+          </div>
+        </div>
+        <div class="teacher-list">
+          <div class="t-card">
+            <div class="t-avatar av-1">MI</div>
+            <div class="t-info">
+              <div class="t-name">Prof. Meera Iyer</div>
+              <div class="t-course">UX Research Methods</div>
+              <div class="t-rec">Start with <em>Speculative Everything</em>, Ch. 2–3.</div>
+            </div>
+          </div>
+          <div class="t-card">
+            <div class="t-avatar av-2">DC</div>
+            <div class="t-info">
+              <div class="t-name">Prof. David Chen</div>
+              <div class="t-course">Critical Design Studio</div>
+              <div class="t-rec">Read Sterling's <em>Design Fiction</em> — brief and clarifying.</div>
+            </div>
+          </div>
+          <div class="t-card">
+            <div class="t-avatar av-3">PS</div>
+            <div class="t-info">
+              <div class="t-name">Dr. Priya Sharma</div>
+              <div class="t-course">AI &amp; Society</div>
+              <div class="t-rec">My paper links directly to your thesis direction.</div>
+            </div>
+          </div>
+          <div class="t-card">
+            <div class="t-avatar av-1">RK</div>
+            <div class="t-info">
+              <div class="t-name">Prof. Rohan Kapoor</div>
+              <div class="t-course">Futures &amp; Design</div>
+              <div class="t-rec">DiSalvo's <em>Adversarial Design</em> complements this topic well.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDY LINKS -->
+      <div class="tile tile-links">
+        <div class="t-head">
+          <div class="t-title">
+            <span class="t-ico c-links">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1l-1 1"/><path d="M14 10a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1-1"/></svg>
+            </span>
+            Study Links
+          </div>
+        </div>
+        <div class="links-list">
+          <div class="lnk">
+            <div class="lnk-thumb" style="background-image:url('Youtube/1600w-wK95f3XNRaM.webp');">
+              <div class="play"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+              <span class="dur">42:18</span>
+            </div>
+            <div class="lnk-info">
+              <div class="lnk-title">Anthony Dunne · Hertzian Tales to Speculative Everything</div>
+              <div class="lnk-src">YouTube · RCA Lectures</div>
+            </div>
+          </div>
+          <div class="lnk">
+            <div class="lnk-thumb" style="background-image:url('Youtube/26221220-64274e0b7a7eb.jpg');">
+              <div class="play"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+              <span class="dur">6 hrs</span>
+            </div>
+            <div class="lnk-info">
+              <div class="lnk-title">Design Futures 101 · Full course</div>
+              <div class="lnk-src">Coursera · University of Edinburgh</div>
+            </div>
+          </div>
+          <div class="lnk">
+            <div class="lnk-thumb" style="background-image:url('Youtube/40a19438caf9e4ff57c1b1c6c3270a59.jpg');">
+              <div class="play"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+              <span class="dur">Series</span>
+            </div>
+            <div class="lnk-info">
+              <div class="lnk-title">AI &amp; Speculative Futures · MIT Media Lab</div>
+              <div class="lnk-src">MIT OpenCourseWare</div>
+            </div>
+          </div>
+          <div class="lnk">
+            <div class="lnk-thumb" style="background-image:url('Youtube/hq720.jpg');">
+              <div class="play"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+              <span class="dur">28:04</span>
+            </div>
+            <div class="lnk-info">
+              <div class="lnk-title">What is Design Fiction? — Bruce Sterling talk</div>
+              <div class="lnk-src">YouTube · SXSW</div>
+            </div>
+          </div>
+          <div class="lnk">
+            <div class="lnk-thumb" style="background-image:url('Youtube/d72d3d0f5e9741d3d7afa72169cf7243.jpg');">
+              <div class="play"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+              <span class="dur">19:42</span>
+            </div>
+            <div class="lnk-info">
+              <div class="lnk-title">Near Future Laboratory · Building Design Fictions</div>
+              <div class="lnk-src">Vimeo · NFL Talks</div>
+            </div>
+          </div>
+          <div class="lnk">
+            <div class="lnk-thumb" style="background-image:url('Youtube/creative-youtube-thumbnail-design-template_505751-6257.avif');">
+              <div class="play"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+              <span class="dur">12:55</span>
+            </div>
+            <div class="lnk-info">
+              <div class="lnk-title">Critical Design vs. Speculative Design — explained</div>
+              <div class="lnk-src">YouTube · Design Theory</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<script>
+  // ============ SUGGESTIONS DATA ============
+  const suggestionsData = [
+    { text: 'Speculative Design',                                kind: 'Topic' },
+    { text: 'Speculative Everything (Dunne & Raby)',             kind: 'Book' },
+    { text: 'Speculative Futures in Design',                     kind: 'Topic' },
+    { text: 'How does speculative design differ from critical design?', kind: 'Question' },
+    { text: 'Design Fiction',                                    kind: 'Topic' },
+    { text: 'The Design of Everyday Things',                     kind: 'Book' },
+    { text: 'Donald Norman',                                     kind: 'Topic' },
+    { text: 'Critical Design in Context (Malpass)',              kind: 'Book' },
+    { text: 'AI Ethics in HCI',                                  kind: 'Topic' },
+    { text: 'What is participatory design?',                     kind: 'Question' },
+    { text: 'Embodied Cognition',                                kind: 'Topic' },
+    { text: 'Is speculative design still relevant in 2025?',     kind: 'Question' },
+    { text: 'Discursive Design (Tharp & Tharp)',                 kind: 'Book' },
+    { text: 'Adversarial Design (DiSalvo)',                      kind: 'Book' },
+    { text: 'Hertzian Tales (Dunne)',                            kind: 'Book' },
+  ];
+
+  function detectKind(query) {
+    const q = query.toLowerCase().trim();
+    if (!q) return 'Topic';
+    if (q.endsWith('?') || /^(how|what|why|when|where|who|is|does|can|do)\b/.test(q)) return 'Question';
+    if (/\b(by|author|book|chapter|volume|edition)\b/.test(q)) return 'Book';
+    return 'Topic';
+  }
+
+  function iconSvg(kind) {
+    if (kind === 'Book')     return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h13a3 3 0 013 3v13H7a3 3 0 01-3-3V4z"/><path d="M4 4v13a3 3 0 003 3"/></svg>';
+    if (kind === 'Question') return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 2-2.5 2.5-2.5 4M12 17h.01"/></svg>';
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
+  }
+  function kindClass(kind) {
+    if (kind === 'Book') return 'k-book';
+    if (kind === 'Question') return 'k-question';
+    return 'k-topic';
+  }
+
+  function highlightMatch(text, q) {
+    if (!q) return text;
+    const i = text.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return text;
+    return text.slice(0, i) + '<mark>' + text.slice(i, i + q.length) + '</mark>' + text.slice(i + q.length);
+  }
+
+  // Generic renderer — used by both landing and topbar
+  function renderSuggestions(query, listEl, onPick) {
+    const q = query.trim();
+    let items;
+    if (!q) items = suggestionsData.slice(0, 6);
+    else items = suggestionsData.filter(s => s.text.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+
+    if (items.length === 0) {
+      const guess = detectKind(query);
+      listEl.innerHTML = `
+        <div class="suggest-item" data-pick="${encodeURIComponent(query)}">
+          <div class="suggest-icon ${kindClass(guess)}">${iconSvg(guess)}</div>
+          <div class="suggest-text">Search for "<strong>${query}</strong>"</div>
+          <div class="suggest-kind">${guess} (detected)</div>
+        </div>`;
+    } else {
+      listEl.innerHTML = items.map(s => `
+        <div class="suggest-item" data-pick="${encodeURIComponent(s.text)}">
+          <div class="suggest-icon ${kindClass(s.kind)}">${iconSvg(s.kind)}</div>
+          <div class="suggest-text">${highlightMatch(s.text, q)}</div>
+          <div class="suggest-kind">${s.kind}</div>
+        </div>`).join('');
+    }
+
+    listEl.querySelectorAll('.suggest-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const val = decodeURIComponent(el.dataset.pick);
+        onPick(val);
+      });
+    });
+  }
+
+  // ============ LANDING ============
+  const landingInput  = document.getElementById('landingSearch');
+  const landingSugBox = document.getElementById('landingSuggestions');
+  const landingList   = document.getElementById('landingSuggestList');
+
+  function updateLandingSuggestions() {
+    const v = landingInput.value.trim();
+    if (v.length < 2) {
+      landingSugBox.classList.remove('open');
+      return;
+    }
+    renderSuggestions(landingInput.value, landingList, applyLandingPick);
+    landingSugBox.classList.add('open');
+  }
+  landingInput.addEventListener('focus', updateLandingSuggestions);
+  landingInput.addEventListener('input', updateLandingSuggestions);
+  landingInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { submitLanding(); }
+    if (e.key === 'Escape') landingSugBox.classList.remove('open');
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#landingScreen .search-wrap')) landingSugBox.classList.remove('open');
+  });
+
+  function submitLanding() {
+    const val = landingInput.value.trim();
+    if (!val) { landingInput.focus(); return; }
+    applyLandingPick(val);
+  }
+
+  function applyLandingPick(text) {
+    landingSugBox.classList.remove('open');
+    goToResults(text);
+  }
+
+  // ============ MODE SWITCH ============
+  function goToResults(query) {
+    document.body.classList.remove('mode-landing');
+    document.body.classList.add('mode-results');
+    const main = document.getElementById('mainSearch');
+    main.value = query;
+    runSearch();
+  }
+
+  function goToLanding() {
+    document.body.classList.remove('mode-results');
+    document.body.classList.add('mode-landing');
+    landingInput.value = '';
+    landingSugBox.classList.remove('open');
+    setTimeout(() => landingInput.focus(), 250);
+  }
+
+  // ============ TOPBAR SEARCH ============
+  const searchInput = document.getElementById('mainSearch');
+  const sugBox = document.getElementById('suggestions');
+  const sugList = document.getElementById('suggestList');
+
+  searchInput.addEventListener('focus', () => {
+    renderSuggestions(searchInput.value, sugList, pickFromTopbar);
+    sugBox.classList.add('open');
+  });
+  searchInput.addEventListener('input', () => {
+    renderSuggestions(searchInput.value, sugList, pickFromTopbar);
+    sugBox.classList.add('open');
+  });
+  searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { runSearch(); sugBox.classList.remove('open'); }
+    if (e.key === 'Escape') sugBox.classList.remove('open');
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.app .search-wrap')) sugBox.classList.remove('open');
+  });
+
+  function pickFromTopbar(val) {
+    searchInput.value = val;
+    sugBox.classList.remove('open');
+    runSearch();
+  }
+
+  function runSearch() {
+    document.querySelectorAll('.tile').forEach((t, i) => {
+      t.style.opacity = '0.5';
+      t.style.transform = 'translateY(4px)';
+      setTimeout(() => { t.style.opacity = ''; t.style.transform = ''; }, 120 + i * 40);
+    });
+  }
+
+  // ============ FILTER TOGGLES ============
+  const bento = document.getElementById('bento');
+  const order = ['books', 'ai', 'teacher', 'links'];
+  function updateBento() {
+    const state = order.map(k => document.querySelector(`.filter-btn[data-f="${k}"]`).classList.contains('active') ? '1' : '0').join('');
+    bento.setAttribute('data-state', state);
+    const map = { books: '.tile-available', ai: '.tile-ai', teacher: '.tile-teacher', links: '.tile-links' };
+    order.forEach(k => {
+      const el = document.querySelector(map[k]);
+      const isOn = document.querySelector(`.filter-btn[data-f="${k}"]`).classList.contains('active');
+      el.classList.toggle('hidden', !isOn);
+    });
+  }
+  function toggleFilter(btn) { btn.classList.toggle('active'); updateBento(); }
+  function resetFilters() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.add('active'));
+    updateBento();
+  }
+
+  // ============ CITATIONS ============
+  const cites = document.querySelectorAll('.cite');
+  const sources = document.querySelectorAll('.ai-source');
+  function highlightCite(id, on) {
+    document.querySelectorAll(`.cite[data-c="${id}"], .ai-source[data-c="${id}"]`).forEach(el => el.classList.toggle('active', on));
+  }
+  [...cites, ...sources].forEach(el => {
+    el.addEventListener('mouseenter', () => highlightCite(el.dataset.c, true));
+    el.addEventListener('mouseleave', () => highlightCite(el.dataset.c, false));
+    el.addEventListener('click', () => { highlightCite(el.dataset.c, true); setTimeout(() => highlightCite(el.dataset.c, false), 800); });
+  });
+
+  // ============ AUTOFOCUS LANDING ============
+  window.addEventListener('load', () => {
+    setTimeout(() => landingInput.focus(), 120);
+  });
+</script>
+</body>
+</html>
